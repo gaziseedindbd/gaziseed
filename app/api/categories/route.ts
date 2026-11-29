@@ -26,7 +26,8 @@ async function fetchCategories(url: URL, key: string, country: 'BD' | 'IN') {
       Authorization: `Bearer ${key}`,
       'x-gazi-country': country,
     },
-    cache: 'no-store',
+    // Cache public catalog data server-side for five minutes; country is part of the cache key.
+    next: { revalidate: 300 },
   });
 }
 
