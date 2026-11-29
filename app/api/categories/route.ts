@@ -58,7 +58,7 @@ export async function GET(req: NextRequest) {
     }
 
     const categories = await response.json();
-    return NextResponse.json(categories, { headers: { 'Cache-Control': 'no-store, max-age=0' } });
+    return NextResponse.json(categories, { headers: { 'Cache-Control': 'private, no-store' } });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Unknown error' }, { status: 500 });
   }
