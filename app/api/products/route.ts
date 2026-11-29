@@ -72,7 +72,7 @@ export async function GET(req: NextRequest) {
 
     const products = await response.json();
     return NextResponse.json(products, {
-      headers: { 'Cache-Control': 'no-store, max-age=0' },
+      headers: { 'Cache-Control': 'private, no-store' },
     });
   } catch (error) {
     console.error('[api/products] Catalog request failed', {
