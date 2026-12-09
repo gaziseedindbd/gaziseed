@@ -23,7 +23,6 @@ import { AuthSessionBridge } from '@/components/site/auth-session-bridge';
 import HomePromoSync from '@/components/site/home-promo-sync';
 import IndiaHomeCountry from '@/components/site/india-home-country';
 import DeferredHomeWidgets from '@/components/site/deferred-home-widgets';
-import { createServerSupabase } from '@/lib/supabase/server';
 import { normalizeVisitorCountry, resolveVisitorCountry } from '@/lib/visitor-country';
 
 const hind = Hind({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-hind', display: 'swap' });
@@ -31,6 +30,36 @@ const notoSansBengali = Noto_Sans_Bengali({ subsets: ['bengali'], weight: 'varia
 
 const FAVICON_URL = '/favicon.svg?v=3';
 const SITE_URL = 'https://www.gaziseed.com';
+
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ufxsthshyebahkwbmioe.supabase.co';
+const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  || process.env.SUPABASE_PUBLISHABLE_KEY
+  || process.env.SUPABASE_ANON_KEY
+  || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ1ZnhzdGhzaHllYmFoa3dibWlvZSIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzg4NDM2NjAwLCJleHAiOjIxMDQwMTI2MDB9.oU3ISPzKV6PQ3G0OXoCLHkrVa6qAEjSYoQF8D2Shf-M';
+
+async function getCachedMarketingSettings(country: 'BD' | 'IN') {
+  const query = new URLSearchParams({
+    select: 'meta_pixel_id,ga4_measurement_id,gtm_id,tiktok_pixel_id',
+    id: 'eq.1',
+    country_code: `eq.${country}`,
+  });
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/marketing_settings?${query}`, {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        'x-gazi-country': country,
+      },
+      next: { revalidate: 300 },
+    });
+    if (!response.ok) return null;
+    const rows = await response.json();
+    return Array.isArray(rows) ? rows[0] ?? null : null;
+  } catch {
+    return null;
+  }
+}
 
 export const viewport: Viewport = {
   themeColor: '#047857',
@@ -81,13 +110,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     : visitorCountry === 'IN' ? 'en' : 'bn';
   const htmlLanguage = initialLang + '-' + (initialLang === 'hi' ? 'IN' : visitorCountry);
 
-  const serverSupabase = await createServerSupabase(visitorCountry);
-  const { data: marketingSettings } = await serverSupabase
-    .from('marketing_settings')
-    .select('meta_pixel_id, ga4_measurement_id, gtm_id, tiktok_pixel_id')
-    .eq('id', 1)
-    .eq('country_code', visitorCountry)
-    .maybeSingle();
+  const marketingSettings = await getCachedMarketingSettings(visitorCountry);
 
   const marketingSettingsForClient: MarketingSettings = {
     meta_pixel_id: marketingSettings?.meta_pixel_id ?? null,

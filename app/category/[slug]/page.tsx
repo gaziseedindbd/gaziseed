@@ -1,7 +1,7 @@
 import { PRODUCT_SAFE_SELECT } from '@/lib/supabase/product-select';
 import { notFound } from 'next/navigation';
 import CategoryPageClient from '@/components/site/category-page-client';
-import { getSeoCountry } from '@/lib/seo-metadata';
+import { getSeoCountry, getServerRow } from '@/lib/seo-metadata';
 import { createServerSupabase } from '@/lib/supabase/server';
 import type { Category, Product } from '@/lib/supabase/types';
 
@@ -12,17 +12,10 @@ export default async function CategoryPage({
 }) {
   const { slug } = await params;
   const country = await getSeoCountry();
-  const supabase = await createServerSupabase(country);
-  const { data: category, error: categoryError } = await supabase
-    .from('categories')
-    .select('*')
-    .eq('slug', slug)
-    .eq('country_code', country)
-    .eq('is_active', true)
-    .maybeSingle();
+  const category = await getServerRow('categories', 'slug', slug, country);
+  if (!category || category.is_active !== true) notFound();
 
-  if (categoryError) throw categoryError;
-  if (!category) notFound();
+  const supabase = await createServerSupabase(country);
 
   const [categoriesResult, productsResult] = await Promise.all([
     supabase

@@ -91,10 +91,14 @@ export async function getCategories(): Promise<Category[]> {
 }
 
 export async function getCategoryBySlug(slug: string): Promise<Category | null> {
+  const normalizedSlug = typeof slug === 'string' ? slug.trim() : '';
+  if (!normalizedSlug || normalizedSlug.toLowerCase() === 'null' || normalizedSlug.toLowerCase() === 'undefined') {
+    return null;
+  }
   const { data } = await supabase
     .from('categories')
     .select('*')
-    .eq('slug', slug)
+    .eq('slug', normalizedSlug)
     .eq('country_code', getVisitorCountry())
     .eq('is_active', true)
     .maybeSingle();
@@ -144,10 +148,14 @@ export async function getProducts(filters?: {
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
+  const normalizedSlug = typeof slug === 'string' ? slug.trim() : '';
+  if (!normalizedSlug || normalizedSlug.toLowerCase() === 'null' || normalizedSlug.toLowerCase() === 'undefined') {
+    return null;
+  }
   const { data } = await supabase
     .from('products')
     .select(PRODUCT_SAFE_SELECT)
-    .eq('slug', slug)
+    .eq('slug', normalizedSlug)
     .eq('country_code', getVisitorCountry())
     .eq('is_active', true)
     .maybeSingle();

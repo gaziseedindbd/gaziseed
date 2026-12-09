@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { ProductCard } from '@/components/site/product-card';
-import { getCategoryBySlug, getProducts, getCategories } from '@/lib/data';
 import type { Category, Product } from '@/lib/supabase/types';
 import { SlidersHorizontal, X, Sparkles, Package, ArrowRight, Layers, Crown, ShieldCheck } from 'lucide-react';
 import { useLang } from '@/components/site/language-provider';
@@ -19,31 +18,14 @@ export default function CategoryPage({
   initialProducts: Product[];
   initialCategories: Category[];
 }) {
-  const [category, setCategory] = useState<Category | null>(initialCategory);
-  const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [categories, setCategories] = useState<Category[]>(initialCategories);
-  const [loading, setLoading] = useState(false);
+  const category = initialCategory;
+  const products = initialProducts;
+  const categories = initialCategories;
+  const loading = false;
   const [sortBy, setSortBy] = useState('default');
   const [showFilters, setShowFilters] = useState(false);
   const { t, tDb, tCategoryName } = useLang();
 
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([
-      getCategoryBySlug(slug),
-      getProducts({ category_id: undefined }),
-      getCategories(),
-    ]).then(([cat, prods, cats]) => {
-      if (cancelled) return;
-      if (cat) setCategory(cat);
-      if (prods.length) setProducts(prods);
-      if (cats.length) setCategories(cats);
-      setLoading(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [slug]);
 
   const categoryProducts = useMemo(() => {
     let result = products.filter((p) => p.category_id === category?.id);
