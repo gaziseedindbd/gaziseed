@@ -52,7 +52,8 @@ export function trackMarketingEvent(event: MarketingEventName, params: Marketing
   }
 
   try {
-    w.ttq?.track?.(mapping.tiktok, params);
+    if (event === 'page_view') w.ttq?.page?.();
+    else w.ttq?.track?.(mapping.tiktok, params);
   } catch {
     // Analytics providers must never break the storefront.
   }
