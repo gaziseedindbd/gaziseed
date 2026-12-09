@@ -1,5 +1,6 @@
 import { PRODUCT_SAFE_SELECT } from '@/lib/supabase/product-select';
 import type { Metadata } from 'next';
+import { cache } from 'react';
 import { cookies, headers } from 'next/headers';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { normalizeVisitorCountry, resolveVisitorCountry } from '@/lib/visitor-country';
@@ -145,11 +146,13 @@ export function pageMetadata({
   };
 }
 
-export async function getServerRow(table: string, slugColumn: string, slug: string, country?: 'BD' | 'IN') {
+export const getServerRow = cache(async (table: string, slugColumn: string, slug: string, country?: 'BD' | 'IN') => {
   const supabase = await createServerSupabase(country);
-  const { data } = await supabase.from(table).select('*').eq(slugColumn, slug).maybeSingle();
+  let query = supabase.from(table).select('*').eq(slugColumn, slug);
+  if (country) query = query.eq('country_code', country);
+  const { data } = await query.maybeSingle();
   return data as any;
-}
+});
 
 export async function getServerProductById(id?: string | null, country?: SeoCountry) {
   if (!id) return null;
