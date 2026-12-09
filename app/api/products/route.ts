@@ -27,7 +27,8 @@ async function fetchProducts(url: URL, key: string, country: 'BD' | 'IN') {
       Authorization: `Bearer ${key}`,
       'x-gazi-country': country,
     },
-    cache: 'no-store',
+    // Cache public catalog data server-side for five minutes; country is part of the cache key.
+    next: { revalidate: 300 },
   });
 }
 
@@ -72,7 +73,7 @@ export async function GET(req: NextRequest) {
 
     const products = await response.json();
     return NextResponse.json(products, {
-      headers: { 'Cache-Control': 'no-store, max-age=0' },
+      headers: { 'Cache-Control': 'private, no-store' },
     });
   } catch (error) {
     console.error('[api/products] Catalog request failed', {
