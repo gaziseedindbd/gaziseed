@@ -18,7 +18,7 @@ const PRESETS: Record<ImageUploadPreset, {
   watermark: boolean;
 }> = {
   // Product images keep higher resolution and avoid unnecessary second-pass compression.
-  product: { maxWidth: 1800, maxHeight: 1800, maxSizeMB: 1.5, quality: 0.93, watermark: true },
+  product: { maxWidth: 1600, maxHeight: 1600, maxSizeMB: 0.45, quality: 0.86, watermark: true },
   category: { maxWidth: 800, maxHeight: 800, maxSizeMB: 0.22, quality: 0.8, watermark: true },
   'category-banner': { maxWidth: 1200, maxHeight: 400, maxSizeMB: 0.28, quality: 0.8, watermark: true },
   logo: { maxWidth: 360, maxHeight: 240, maxSizeMB: 0.12, quality: 0.78, watermark: false },
@@ -47,11 +47,8 @@ export async function optimizeImageForUpload(
   });
 
   try {
-    // Avoid re-encoding product images that are already within the target size.
-    // A second lossy WebP pass can soften fine text and seed-packet details.
-    if (preset === 'product' && processed.size <= target.maxSizeMB * 1024 * 1024) {
-      return processed;
-    }
+    // Enforce the preset byte budget for every upload, including product images.
+    if (processed.size <= target.maxSizeMB * 1024 * 1024) return processed;
 
     const compressed = await imageCompression(processed, {
       maxSizeMB: target.maxSizeMB,
@@ -67,8 +64,9 @@ export async function optimizeImageForUpload(
       lastModified: Date.now(),
     });
   } catch {
-    // processLocalImage already guarantees WebP + dimension control.
-    return processed;
+    // Never silently upload an oversized image when compression fails.
+    if (processed.size <= target.maxSizeMB * 1024 * 1024) return processed;
+    throw new Error('ছবির সাইজ 450 KB-এর নিচে আনা যায়নি। একটু ছোট ছবি বা কম detail-এর ছবি দিন।');
   }
 }
 
