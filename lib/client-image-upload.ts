@@ -18,7 +18,7 @@ const PRESETS: Record<ImageUploadPreset, {
   watermark: boolean;
 }> = {
   // Product images keep higher resolution and avoid unnecessary second-pass compression.
-  product: { maxWidth: 1600, maxHeight: 1600, maxSizeMB: 0.45, quality: 0.86, watermark: true },
+  product: { maxWidth: 1600, maxHeight: 1600, maxSizeMB: 450 / 1024, quality: 0.86, watermark: true },
   category: { maxWidth: 800, maxHeight: 800, maxSizeMB: 0.22, quality: 0.8, watermark: true },
   'category-banner': { maxWidth: 1200, maxHeight: 400, maxSizeMB: 0.28, quality: 0.8, watermark: true },
   logo: { maxWidth: 360, maxHeight: 240, maxSizeMB: 0.12, quality: 0.78, watermark: false },
