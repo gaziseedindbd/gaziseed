@@ -70,7 +70,7 @@ export async function optimizeImageForUpload(
   } catch {
     // Never silently upload an oversized image when compression fails.
     if (processed.size <= target.maxSizeMB * 1024 * 1024) return processed;
-    throw new Error('ছবির সাইজ ${Math.round(target.maxSizeMB * 1024)} KB-এর নিচে আনা যায়নি। একটু ছোট ছবি বা কম detail-এর ছবি দিন।');
+    throw new Error(`ছবির সাইজ ${Math.round(target.maxSizeMB * 1024)} KB-এর নিচে আনা যায়নি। একটু ছোট ছবি বা কম detail-এর ছবি দিন।`);
   }
 }
 
