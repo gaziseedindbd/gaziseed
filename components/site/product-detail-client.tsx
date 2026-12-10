@@ -241,7 +241,7 @@ export default function ProductDetailClient({
       setLoadError(true);
     }, 12000);
 
-    getProductBySlug(slug)
+    (hasInitialProduct ? Promise.resolve(initialProduct) : getProductBySlug(slug))
       .then(async (fetchedProduct) => {
         if (cancelled) return;
         const resolvedProduct = fetchedProduct || (hasInitialProduct ? initialProduct : null);
@@ -257,12 +257,6 @@ export default function ProductDetailClient({
             setVariants(vs);
             if (vs.length > 0) setSelectedVariant(vs[0]);
           }).catch(() => setVariants([]));
-          getBulkPricing(resolvedProduct.id)
-            .then((tiers) => {
-              if (cancelled) return;
-              setBulkTiers(tiers || []);
-            })
-            .catch(() => setBulkTiers([]));
           if (resolvedProduct.related_product_ids && resolvedProduct.related_product_ids.length > 0) {
             getRelatedProducts(resolvedProduct.id, resolvedProduct.related_product_ids).then(setRelated).catch(() => setRelated([]));
           } else {
