@@ -307,8 +307,8 @@ async function optimizeProductImage(
   try {
     processed = await sharp(source, { limitInputPixels: 40_000_000, animated: false })
       .rotate()
-      .resize(1800, 1800, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 93, effort: 4 })
+      .resize(1600, 1600, { fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 86, effort: 5 })
       .toBuffer({ resolveWithObject: true });
   } catch {
     throw new ImageImportError(415, 'IMAGE_PROCESSING_FAILED', 'Image resize বা WebP conversion করা যায়নি। অন্য image file চেষ্টা করুন।');
@@ -349,8 +349,22 @@ async function optimizeProductImage(
 
     processed = await sharp(processed.data)
       .composite([{ input: svg }])
-      .webp({ quality: 93, effort: 4 })
+      .webp({ quality: 86, effort: 5 })
       .toBuffer({ resolveWithObject: true });
+  }
+
+  if (processed.data.length > 450 * 1024) {
+    try {
+      processed = await sharp(processed.data)
+        .webp({ quality: 76, effort: 6 })
+        .toBuffer({ resolveWithObject: true });
+    } catch {
+      throw new ImageImportError(422, 'IMAGE_COMPRESSION_FAILED', 'ছবির সাইজ কমানো যায়নি। অন্য ছবি ব্যবহার করুন।');
+    }
+  }
+
+  if (processed.data.length > 450 * 1024) {
+    throw new ImageImportError(422, 'IMAGE_TOO_LARGE', 'অপটিমাইজ করার পরও ছবির সাইজ 450 KB-এর বেশি। কম detail-এর ছবি দিন।');
   }
 
   return processed.data;

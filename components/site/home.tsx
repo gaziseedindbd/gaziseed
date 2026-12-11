@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Truck, ShieldCheck, Sprout, Phone, Heart, Users, Headphones, MapPin } from 'lucide-react';
 import { ProductCard } from './product-card';
-import { getBanners, getCategories, getProducts, getServices, getTestimonials, getBlogPosts, getSiteSettings, getHomepageSections, getThisMonthSeeds, getSeedComboLandings, formatPrice } from '@/lib/data';
+import { getBanners, getCategories, getProducts, getServices, getTestimonials, getBlogPosts, getSiteSettings, getHomepageSections, getThisMonthSeeds, getSeedComboLandings, getHomepageSectionProducts, formatPrice } from '@/lib/data';
 import { detectAndStoreReferralCode } from '@/lib/referral';
 import { getVisitorCountry } from '@/lib/supabase/client';
 import { useLang } from './language-provider';
@@ -147,17 +147,16 @@ export default function Home({ initialBanners = [], initialCategories = [], init
           ? (window as Window & { requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number }).requestIdleCallback
           : null;
         const loadSecondary = async () => {
-          const [bsRes, naRes, ssRes, tmsRes, seedLandingsRes] = await Promise.allSettled([
-            getProducts({ is_best_seller: true }),
-            getProducts({ is_new_arrival: true }),
-            getProducts({ is_seasonal: true }),
+          const [sectionProductsRes, tmsRes, seedLandingsRes] = await Promise.allSettled([
+            getHomepageSectionProducts(),
             getThisMonthSeeds(),
             getSeedComboLandings(country),
           ]);
+          const sectionProducts = sectionProductsRes.status === 'fulfilled' ? sectionProductsRes.value : [];
           applySecondary(
-            bsRes.status === 'fulfilled' ? bsRes.value : [],
-            naRes.status === 'fulfilled' ? naRes.value : [],
-            ssRes.status === 'fulfilled' ? ssRes.value : [],
+            sectionProducts.filter((product) => product.is_best_seller),
+            sectionProducts.filter((product) => product.is_new_arrival),
+            sectionProducts.filter((product) => product.is_seasonal),
             tmsRes.status === 'fulfilled' ? tmsRes.value : [],
             seedLandingsRes.status === 'fulfilled' ? seedLandingsRes.value : [],
           );
