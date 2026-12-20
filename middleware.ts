@@ -3,6 +3,11 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { resolveVisitorCountry } from '@/lib/visitor-country';
 
 export async function middleware(request: NextRequest) {
+  // Stop India storefront pages before their Server Components can query Supabase.
+  if (/^\/(?:india(?:\/|$)|in\/product(?:\/|$))/i.test(request.nextUrl.pathname)) {
+    return NextResponse.redirect(new URL('/', request.url), 307);
+  }
+
   const visitorCountry = resolveVisitorCountry({
     pathname: request.nextUrl.pathname,
     manualOverride: request.cookies.get('gazi_country_override')?.value,
