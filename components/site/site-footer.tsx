@@ -8,7 +8,6 @@ import { Facebook, Instagram, Youtube, Phone, Mail, MapPin, ArrowUpRight, Shield
 import { getSiteSettings, getNavigation } from '@/lib/data';
 import type { SiteSettings, Navigation } from '@/lib/supabase/types';
 import { useLang } from './language-provider';
-import { getVisitorCountry } from '@/lib/supabase/client';
 
 export function SiteFooter({ initialCountry = 'BD' }: { initialCountry?: 'BD' | 'IN' }) {
   const pathname = usePathname();
@@ -17,7 +16,6 @@ export function SiteFooter({ initialCountry = 'BD' }: { initialCountry?: 'BD' | 
 
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [nav, setNav] = useState<Navigation[]>([]);
-  const [country, setCountry] = useState<'BD' | 'IN'>(initialCountry);
   const { t, tDb } = useLang();
 
   useEffect(() => {
@@ -25,15 +23,11 @@ export function SiteFooter({ initialCountry = 'BD' }: { initialCountry?: 'BD' | 
 
     getSiteSettings().then(setSettings);
     getNavigation().then(setNav);
-    setCountry(getVisitorCountry());
   }, [isAdminRoute]);
-  const isIndia = country === 'IN';
   const fallbackBrand = 'GAZI SEED';
   const fallbackTagline = t('বীজ • বাগান • কৃষি পণ্য', 'Seeds • Gardening • Growing', 'बीज • बागवानी • खेती');
-  const fallbackDescription = isIndia
-    ? t('ভারতে বীজ ও কৃষি পণ্যের অনলাইন স্টোর।', "Shop seeds and agro products in India.", 'भारत में बीज और कृषि उत्पादों की ऑनलाइन दुकान।')
-    : t('বাংলাদেশে বীজ ও কৃষি পণ্যের অনলাইন স্টোর। আপনার এলাকায় ডেলিভারি ও পেমেন্ট সুবিধা চেক করুন।', "Shop seeds and agro products in Bangladesh. Check delivery and payment options for your area.", 'बांग्लादेश में बीज और कृषि उत्पादों की ऑनलाइन दुकान।');
-  const fallbackLocation = isIndia ? t('ভারত', 'India', 'भारत') : t('ঢাকা, বাংলাদেশ', 'Dhaka, Bangladesh', 'ढाका, बांग्लादेश');
+  const fallbackDescription = t('বাংলাদেশে বীজ ও কৃষি পণ্যের অনলাইন স্টোর। আপনার এলাকায় ডেলিভারি ও পেমেন্ট সুবিধা চেক করুন।', "Shop seeds and agro products in Bangladesh. Check delivery and payment options for your area.", 'बांग्लादेश में बीज और कृषि उत्पादों की ऑनलाइन दुकान।');
+  const fallbackLocation = t('ঢাকা, বাংলাদেশ', 'Dhaka, Bangladesh', 'ढাকা, बांग্লাদেশ');
 
   if (isAdminRoute || isCampaignLanding) return null;
 
@@ -62,8 +56,6 @@ export function SiteFooter({ initialCountry = 'BD' }: { initialCountry?: 'BD' | 
               ['/combos','কম্বো','Combo'],
               ['/offers','অফার','Offers'],
               ['/blog','চাষাবাদ','Guides'],
-              ['/india','ভারত স্টোর','India Store'],
-              ['/india/guides','ইন্ডিয়া গাইড','India Guides'],
             ].map(([href, bn, en]) => (
               <li key={href}>
                 <Link href={href} className="inline-flex font-semibold text-muted-foreground transition hover:translate-x-1 hover:text-primary">
