@@ -3,20 +3,9 @@ import { NextRequest, NextResponse } from 'next/server';
 const FALLBACK_URL = 'https://ufxsthshyebahkwbmioe.supabase.co';
 const FALLBACK_KEY = 'sb_publishable_vCaz5OGrHocUTgpOXmE9xg_QVsuUJc0';
 
-function getCountry(req: NextRequest): 'BD' | 'IN' {
-  const queryCountry = req.nextUrl.searchParams.get('country')?.toUpperCase();
-  const headerCountry = req.headers.get('x-gazi-country')?.toUpperCase();
-  const cookieCountry = req.cookies.get('gazi_country_override')?.value?.toUpperCase();
-  const platformCountry = (
-    req.headers.get('x-vercel-ip-country') ||
-    req.headers.get('cf-ipcountry') ||
-    'BD'
-  ).toUpperCase();
-
-  if (queryCountry === 'IN' || queryCountry === 'BD') return queryCountry;
-  if (headerCountry === 'IN' || headerCountry === 'BD') return headerCountry;
-  if (cookieCountry === 'IN' || cookieCountry === 'BD') return cookieCountry;
-  return platformCountry === 'IN' ? 'IN' : 'BD';
+function getCountry(): 'BD' {
+  // Ignore query, browser headers, cookies and IP country while BD-only mode is active.
+  return 'BD';
 }
 
 async function fetchCategories(url: URL, key: string, country: 'BD' | 'IN') {
@@ -35,7 +24,7 @@ export async function GET(req: NextRequest) {
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || FALLBACK_URL;
     const configuredKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || '';
-    const country = getCountry(req);
+    const country = getCountry();
 
     const url = new URL(`${supabaseUrl}/rest/v1/categories`);
     url.search = new URLSearchParams({
