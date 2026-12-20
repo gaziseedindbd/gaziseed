@@ -10,6 +10,7 @@ import type { SiteSettings, Navigation } from '@/lib/supabase/types';
 import { useLang } from './language-provider';
 
 export function SiteFooter({ initialCountry = 'BD' }: { initialCountry?: 'BD' | 'IN' }) {
+  void initialCountry;
   const pathname = usePathname();
   const isAdminRoute = pathname.startsWith('/admin') || pathname.startsWith('/allahmohammad/admin/');
   const isCampaignLanding = pathname.startsWith('/offer/') || pathname.startsWith('/animated-landing/') || pathname.startsWith('/combo/');
