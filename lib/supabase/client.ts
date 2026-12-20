@@ -1,5 +1,5 @@
 import { createBrowserClient } from '@supabase/ssr';
-import { getPathVisitorCountry } from '@/lib/visitor-country';
+import { BD_ONLY_MODE, getPathVisitorCountry } from '@/lib/visitor-country';
 
 const FALLBACK_URL = 'https://ufxsthshyebahkwbmioe.supabase.co';
 const FALLBACK_KEY = 'sb_publishable_vCaz5OGrHocUTgpOXmE9xg_QVsuUJc0';
@@ -23,7 +23,7 @@ export const getManualCountryOverride = (): 'BD' | 'IN' | null => {
 };
 
 export const getVisitorCountry = (): 'BD' | 'IN' => {
-  if (typeof window === 'undefined') return 'BD';
+  if (BD_ONLY_MODE || typeof window === 'undefined') return 'BD';
   const routeCountry = getRouteCountryOverride();
   if (routeCountry) return routeCountry;
   const manual = getManualCountryOverride();
