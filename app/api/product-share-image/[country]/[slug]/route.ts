@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import { createServerSupabase } from '@/lib/supabase/server';
+import { BD_ONLY_MODE } from '@/lib/visitor-country';
 
 export const runtime = 'nodejs';
 
@@ -51,6 +52,9 @@ export async function GET(
 ) {
   const { country: rawCountry, slug } = await params;
   const country = rawCountry.toUpperCase();
+  if (BD_ONLY_MODE && country !== 'BD') {
+    return new Response('Not found', { status: 404 });
+  }
   if ((country !== 'IN' && country !== 'BD') || !slug) {
     return new Response('Not found', { status: 404 });
   }
