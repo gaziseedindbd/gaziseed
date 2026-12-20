@@ -36,6 +36,7 @@ import { useLang } from '@/components/site/language-provider';
 import { useCart } from '@/components/site/cart-provider';
 
 export function SiteHeader({ initialCountry = 'BD' }: { initialCountry?: 'BD' | 'IN' }) {
+  void initialCountry;
   const router = useRouter();
   const pathname = usePathname();
   const { count: cartCount } = useCart();
