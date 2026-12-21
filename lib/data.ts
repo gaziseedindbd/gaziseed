@@ -147,6 +147,19 @@ export async function getProducts(filters?: {
   return filters?.search ? products.filter((product) => productMatchesSearch(product, filters.search!)) : products;
 }
 
+export async function getHomepageSectionProducts(): Promise<Product[]> {
+  const country = getVisitorCountry();
+  const { data } = await supabase
+    .from('products')
+    .select(PRODUCT_SAFE_SELECT)
+    .eq('country_code', country)
+    .eq('is_active', true)
+    .eq('is_ads_only', false)
+    .or('is_best_seller.eq.true,is_new_arrival.eq.true,is_seasonal.eq.true')
+    .order('created_at', { ascending: false });
+  return (data || []) as Product[];
+}
+
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   const normalizedSlug = typeof slug === 'string' ? slug.trim() : '';
   if (!normalizedSlug || normalizedSlug.toLowerCase() === 'null' || normalizedSlug.toLowerCase() === 'undefined') {
